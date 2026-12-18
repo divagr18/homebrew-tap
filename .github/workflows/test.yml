@@ -1,0 +1,24 @@
+name: Test ctx formula
+on:
+  push:
+    paths: ["Formula/ctx.rb", ".github/workflows/test.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Install and test the published formula
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          brew install divagr18/tap/ctx
+          brew test divagr18/tap/ctx
+          ctx --version
